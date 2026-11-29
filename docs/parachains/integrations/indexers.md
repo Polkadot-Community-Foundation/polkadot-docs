@@ -31,6 +31,8 @@ A blockchain indexer is a specialized infrastructure tool that processes, organi
 
 -   __SQD (formerly Subsquid)__
 
+    ---
+
     SQD provides indexed Polkadot and Substrate data through its Portal API. With the open-source SDK, you can transform Substrate calls and events into tables for your application.
 
     [:octicons-arrow-right-24: SQD Polkadot data reference](https://sqd.dev/chains/polkadot/)
