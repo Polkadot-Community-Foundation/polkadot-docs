@@ -45,6 +45,14 @@ Wallet types fall into two categories based on their connection to the internet:
 
     [:octicons-arrow-right-24: Reference](https://www.subwallet.app/){target=\_blank}
 
+-   __Vexo Wallet__
+
+    ---
+
+    A free, non-custodial, stablecoin-first wallet that supports Polkadot natively, with local key storage and local signing. It also supports 22 other networks, gasless USDT/USDC, swaps, bridging and a Web3 browser. No sign-up, no KYC.
+
+    [:octicons-arrow-right-24: Reference](https://vexowallet.com){target=\_blank}
+
 </div>
 
 ## Cold Wallets
