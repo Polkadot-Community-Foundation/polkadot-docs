@@ -31,13 +31,13 @@ dependencies:
       # Subdependencies are pinned to versions from the template's Cargo.lock.
       # Update these only when a new template version is released.
       subdependencies:
-        polkadot_sdk_version: polkadot-stable2512-2
-        polkadot_omni_node_version: 0.13.2
-        staging_chain_spec_builder_version: 16.0.0
-        frame_omni_bencher_version: 0.17.3
-        rust_version: "1.88"
-        rust_toolchain_macos: 1.88-aarch64-apple-darwin
-        rust_toolchain_ubuntu: 1.88.0
+        polkadot_sdk_version: polkadot-stable2611
+        polkadot_omni_node_version: 0.26.0
+        staging_chain_spec_builder_version: 23.0.0
+        frame_omni_bencher_version: 0.30.0
+        rust_version: "1.93"
+        rust_toolchain_macos: 1.93-aarch64-apple-darwin
+        rust_toolchain_ubuntu: 1.93.0
   crates:
     subxt:
       name: subxt
