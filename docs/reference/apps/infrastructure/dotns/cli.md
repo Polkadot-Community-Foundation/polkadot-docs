@@ -15,7 +15,7 @@ Names carry the TLD of the network the CLI targets: `.dot` on Polkadot, and `.pa
 A Product developer building a typical publishing pipeline rarely calls the CLI directly — the setup track handles the common path. The CLI is the right tool when you need a fine-grained, scriptable interaction (CI publishing, batch operations across multiple names, debugging a registration failure).
 
 !!! info "CLI version"
-    This page targets `@parity/dotns-cli` `1.0.0`, aligned with dotNS contracts `1.0.0` and compatible with `0.8.0`. Before it reads or signs, the CLI checks the protocol release the network declares, and it refuses a network that declares any release other than `0.8.0` or `1.0.0`, or declares none. The CLI is in active development and breaking changes between versions are expected.
+    This page targets `@parity/dotns-cli` `3.0.1`, which supports dotNS contracts `1.0.0`, `1.1.0`, and `2.0.1`. Before it reads or signs, the CLI checks the protocol release the network declares, and it refuses a network that declares any other release, declares none, or whose declaration cannot be read. `DOTNS_SKIP_VERSION_CHECK=1` skips the check, except for commands whose behaviour differs between the supported releases, such as registration, transfers, and escrow release, which still refuse such a network. No network runs `2.0.1` yet. The CLI is in active development and breaking changes between versions are expected.
 
 ## Command Families
 
@@ -26,12 +26,13 @@ The CLI groups its commands into five families that map onto the dotNS contract 
     - Register a name on the public path. Registration checks `PopRules` eligibility for the label and account before it commits, so an ineligible name fails before any transaction is sent.
     - Register a subname beneath a name you own.
     - Resume, inspect, or discard a commitment left by an interrupted registration.
+    - Ask governance for a name the public path does not sell: propose a grant by referendum, or request one while the whitelist's request window is open.
 
 - **Records management**: Commands that read or change an existing name's records:
 
     - Set the `contenthash` to a new CID. This is what a Product owner runs after publishing a new bundle, so the `.dot` name points at the new version.
     - Set text records, and choose the primary name shown for an account.
-    - Look up a name's owner and records, and check an account's personhood status.
+    - Look up a name's owner and records, check an account's personhood status, and show or clear a personhood name's reservation queue.
 
 - **Lifecycle**: Commands that change who controls a name or its escrow position:
 
@@ -48,7 +49,7 @@ The CLI groups its commands into five families that map onto the dotNS contract 
 
 ## Installing and Authenticating
 
-The CLI is distributed as an npm package and installs the `dotns` command. Install it globally or run it with `npx`. It targets one environment at a time, set with `--env` or `DOTNS_ENV`: `polkadot` (the default), `paseo-v2`, or `previewnet`. On `polkadot`, registrations, transfers, and Bulletin uploads spend DOT, so pass `--env paseo-v2` to work on the TestNet.
+The CLI is distributed as an npm package and installs the `dotns` command. Install it globally or run it with `npx`. It targets one environment at a time, set with `--env` or `DOTNS_ENV`: `polkadot` (the default), `paseo-v2`, or `previewnet`. `--stack` (or `DOTNS_STACK`) replaces the bundled environment with a stack descriptor, given as a `polkadotapp://stack` link, a descriptor URL, or a file, and cannot be combined with `--env`. On `polkadot`, registrations, transfers, and Bulletin uploads spend DOT, so pass `--env paseo-v2` to work on the TestNet.
 
 Operations that mutate state (registration, record updates, transfers) need an account that can sign the resulting Polkadot Hub transaction. The CLI signs with one of the following:
 
@@ -62,7 +63,7 @@ The `PopRules` check reads the personhood status of the account the name is regi
 
 ## Command Surface
 
-The table lists every command in `1.0.0`. Run `dotns <command> --help` for each command's flags.
+The table lists every command in `3.0.1`. Run `dotns <command> --help` for each command's flags.
 
 | Command | Subcommands | Purpose |
 |:--------|:------------|:--------|
@@ -73,10 +74,12 @@ The table lists every command in `1.0.0`. Run `dotns <command> --help` for each 
 | `primary` | `set`, `status` | Set and show the primary name for an account. |
 | `delegate` | `set`, `revoke`, `status`, `records`, `records-status` | Let another account manage a name, or edit records on all of an owner's names. |
 | `escrow` | `status`, `positions`, `release`, `redeem`, `withdraw`, `claim-withdrawal`, `balance`, `refunds list`, `refunds claim`, `refunds claim-batch` | Manage deposits, the release lifecycle, the pull-payment balance, and the time-locked refund ledger. |
-| `pop` | `info` | Show an account's personhood status. There is no command to set a tier. |
+| `pop` | `info`, `queue`, `expire` | Show an account's personhood status, and show or clear the reservation queue of a personhood name. There is no command to set a tier. |
 | `store` | `claim`, `info`, `list`, `names`, `cids`, `get`, `set`, `delete`, `sync` | Manage the account's User Store and the names in its label store. |
 | `account` | `address`, `info`, `map`, `is-mapped`, `grant` | Show account details and balances, map a Substrate account to its EVM address, and show a name's governance grant. |
 | `auth` | `set`, `list`, `use`, `remove`, `clear` | Manage the encrypted keystore. |
+| `governance` | `propose`, `status` | Submit a referendum that grants a name on the whitelist, and follow where a name's grant stands. |
+| `whitelist` | `request` | Request a name while the whitelist's request window is open, for governance to accept. |
 | `bulletin` | `authorize`, `refresh`, `upload`, `status`, `history`, `history:remove`, `history:clear`, `verify` | Upload content to the Bulletin Chain and track the uploads. |
 
 ## Where to Go Next
