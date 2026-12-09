@@ -73,7 +73,9 @@ A device-name issuance can reserve the matching stem for the same person to clai
 
 The reservation is not automatic on a public registration, which reserves no stem at all. It is attached by the gateway, which names the base label to reserve alongside the device name it is issuing. A holder of `joseph.42` can therefore have `joseph` held for them, and claim it once they prove personhood. Claiming it from the device name carries the device name's chat key over and records a public link between the two names, so anyone can see that `joseph` and `joseph.42` belong together.
 
-Two clocks limit the reservation. `PopRules` holds the slot for at most 12 weeks, and the queue on the PoP controller applies its own duration, which governance can configure. Once either lapses, the stem becomes available again on whatever path its length allows.
+A reserved stem is closed to the public path. While the reservation holds, no account can register it there, the account it is reserved for included, and that account takes it through the gateway claim. A gateway reservation or claim on the stem clears up to four expired or emptied reservations from the front of its queue. `expireReservation(label)` on the PoP controller clears every one in front of the first active reservation in a single call, and the CLI runs it as `dotns pop expire`.
+
+Two clocks limit the reservation. The queue on the PoP controller applies its own duration, which governance can configure, and `PopRules` holds the slot for at most 12 weeks. An expired reservation keeps the stem closed until a call clears it from the queue or the `PopRules` slot lapses. The stem then becomes available again on whatever path its length allows.
 
 ## Where to Go Next
 
