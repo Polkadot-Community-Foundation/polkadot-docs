@@ -44,12 +44,18 @@ A Product developer rarely interacts with the contracts directly: the [CLI](/ref
 
 ## Governance
 
-dotNS is administered by the chain's Root origin: on-chain governance on Polkadot, and the sudo pallet on TestNets. On Polkadot, no private key administers it once the bootstrap owner described below has given up its powers. A governance function checks that its caller is Root, and the check passes only for a Root call made to the contract itself, so a contract reached later in the same Root call does not inherit the authority. Two lasting roles exist:
+Two roles administer dotNS:
 
-- **Root**: Upgrades the contracts, repoints the protocol registry, issues and revokes grants, opens the short-name band, replaces the cost model, withdraws the escrow's protocol fee balance, and revokes names.
-- **The maintainer account**: The account registered under the `maintainer` key of the protocol registry. It tunes bounded operational values alongside Root: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Where lowering a value could disrupt something under way, the maintainer can only raise it, which covers the reservation duration, the grant period, and the grant batch cap. It can lengthen a request window Root opened and cannot open one. The role stays empty until the key is set.
+- **Admin**: Upgrades the contracts, repoints the protocol registry, issues and revokes grants, opens the short-name band, replaces the cost model, withdraws the escrow's protocol fee balance, and revokes names.
+- **Maintainer**: Tunes bounded operational values alongside the admin: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Where lowering a value could disrupt something under way, the maintainer can only raise it, which covers the reservation duration, the grant period, and the grant batch cap. It can lengthen a request window the admin opened and cannot open one.
 
-Until it is renounced, a deployment also has a bootstrap owner, recorded on the protocol registry. Alongside Root, it can upgrade the contracts, write the protocol registry, manage the registrar's controller set, and register cost models. It cannot grant, revoke, or evict a name, open the short-name band, withdraw the protocol fees, or change the values the maintainer tunes. The role cannot be transferred. The owner or Root ends it with one call on the protocol registry, which removes its powers on every contract. `owner()` on the protocol registry then returns the zero address, and Root and the maintainer account are the only roles left.
+The admin is the chain's Root origin. An admin function checks that its caller is Root, and the check passes only for a Root call made to the contract itself, so a contract reached later in the same Root call does not inherit the authority.
+
+The maintainer is the account registered under the `maintainer` key of the protocol registry. Root sets and removes it, and the role stays empty until the key is set.
+
+On Polkadot, both roles belong to on-chain governance, so no private key administers dotNS. Root is dispatched by referendum, and the maintainer is a keyless account of the dotNS gateway pallet that only a governance origin can act through. On TestNets, the sudo pallet dispatches Root.
+
+A deployment starts with a third role, a bootstrap owner recorded on the protocol registry, which wires and upgrades the contracts alongside Root and can never grant, revoke, or evict a name. The role cannot be transferred, and one call on the protocol registry ends it on every contract. It has ended on the deployments these pages list: `owner()` on the protocol registry returns the zero address.
 
 ### Revoking a Name
 
@@ -63,7 +69,9 @@ Root can take back any name: a public name, a reserved name, a subname at any de
 
 A revocation is final. It clears the name's records and subnames, removes its escrow position, and burns its token when it has one, so the name is available again at once under the usual rules, to whoever registers it first. Any deposit the position still holds is credited to the previous holder's pull-payment balance. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
 
-Two things outlive a revocation. A reservation on the name's stem stays in place and keeps the stem closed to the public path until it is claimed, cleared, or evicted. The gateway pallet also keeps its own record of a revoked personhood holder, so that person cannot be issued another personhood name until the pallet's record is cleared.
+A revocation does not touch reservations. A reservation on the name's stem keeps the stem closed to the public path until it is claimed, cleared, or evicted.
+
+A revocation does not reach the dotNS gateway pallet either. The pallet keeps its own record of each account's names and each person's alias, so a gateway-issued name is revoked in one governance batch with a gateway pallet call that clears that record. The pallet has no such call yet, and until it does, a revoked personhood holder cannot be issued another personhood name.
 
 ## Where to Go Next
 

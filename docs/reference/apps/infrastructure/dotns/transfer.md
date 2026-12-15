@@ -10,7 +10,7 @@ categories: Apps, Reference
 
 A `.dot` name is owned by an account on Polkadot Hub. A transfer changes _who controls the name's record_: who can update where it points (its `contenthash`), sell it on, or set administrative fields. The name itself and what it resolves to stay the same.
 
-Not every name can move. dotNS hands out names by three routes: the paid public path, the reserved path, and the personhood gateway (see [PopRules and Pricing](/reference/apps/infrastructure/dotns/poprules-pricing/)). A name from the public path or the reserved path is transferable. A gateway-issued name is non-transferable: it identifies the person or device that earned it, and it stays with them until governance revokes it. Read `isSoulbound(tokenId)` on the registrar before offering a transfer; a device name has no `tokenId`, so for a dotted shape ask `isPopIssued(label)` on the PoP controller instead.
+Not every name can move. dotNS hands out names by three routes: the paid public path, the reserved path, and the personhood gateway (see [PopRules and Pricing](/reference/apps/infrastructure/dotns/poprules-pricing/)). A name from the public path or the reserved path is transferable. A gateway-issued name is non-transferable: it identifies the person or device that earned it, and it stays with them unless governance revokes it. Read `isSoulbound(tokenId)` on the registrar before offering a transfer; a device name has no `tokenId`, so for a dotted shape ask `isPopIssued(label)` on the PoP controller instead.
 
 This page documents the conceptual transfer flow and the rules dotNS enforces on it.
 
