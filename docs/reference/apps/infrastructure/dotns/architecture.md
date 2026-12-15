@@ -37,10 +37,31 @@ Every contract resolves its siblings through a single protocol registry, a keyed
 
 - **Lifecycle**: What happens to a name after registration. Neither case has a contract of its own:
 
-    - Owner changes for an existing name happen on the registrar itself, through its fee-on-transfer hook and the escrow. A gateway-issued name cannot transfer at all: a personhood name is a soulbound token, and a device name has no token. See [Name Transfers](/reference/apps/infrastructure/dotns/transfer/).
-    - Governance-routed operations, spread across the contracts they act on: grants are issued on the whitelist, and each upgradeable contract authorizes its own upgrade through its owner.
+    - Owner changes for an existing name happen on the registrar itself. Its transfer hook rebinds the name's escrow deposit to the new holder, and every transfer is free. A gateway-issued name cannot transfer at all: a personhood name is a soulbound token, and a device name has no token. See [Name Transfers](/reference/apps/infrastructure/dotns/transfer/).
+    - Governance-routed operations, spread across the contracts they act on: grants are issued on the whitelist, a name is revoked on the contract that issued it, and each upgradeable contract authorizes its own upgrade. See [Governance](#governance).
 
 A Product developer rarely interacts with the contracts directly: the [CLI](/reference/apps/infrastructure/dotns/cli/) and the higher-level [Register and Publish](/apps/deploy-your-app/) flow wrap the registration interactions. A Product reading name resolution data does so through the standard chain-client surface, calling into the resolver contract via the typed PAPI descriptor for Polkadot Hub.
+
+## Governance
+
+No private key administers dotNS. Every governance function checks that its caller is the chain's Root origin: on-chain governance on Polkadot, and the sudo pallet on TestNets. The check passes only for a Root call made to the contract itself, so a contract reached later in the same Root call does not inherit the authority. Two roles exist:
+
+- **Root**: Upgrades the contracts, repoints the protocol registry, issues and revokes grants, opens the short-name band, replaces the cost model, withdraws the escrow's protocol fee balance, and revokes names.
+- **The maintainer account**: An account Root registers under the `maintainer` key of the protocol registry, and can remove again. It tunes bounded operational values: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Each value moves only within limits that leave open positions unaffected, and the role stays empty until Root sets it.
+
+A fresh deployment also has a bootstrap owner, recorded on the protocol registry, which passes the same checks as Root while the deployment is wired and upgraded. It cannot be transferred. It gives up its powers on every contract in one call, and from then on Root is the only authority. `owner()` on the protocol registry returns the zero address once that has happened.
+
+### Revoking a Name
+
+Root can take back any name: a public name, a reserved name, a subname at any depth, a device name, or a personhood name. The numeric containers that device names sit under are the one exception. Three calls cover the cases:
+
+| Call                                                 | Takes back                                                              |
+|:-----------------------------------------------------|:------------------------------------------------------------------------|
+| `DotnsRegistrar.revoke(tokenId)`                     | A name from the public or reserved path, including one held in escrow.  |
+| `DotnsRegistry.revokeSubname(parentNode, labelhash)` | A subname other than a device name, whoever holds its parent.           |
+| `DotnsPopController.revokeName(label)`               | A device or personhood name the gateway issued.                         |
+
+A revocation is final. It clears the name's records and subnames, removes its escrow position, and burns its token when it has one, so the name is available again at once under the usual rules, to whoever registers it first. Any deposit the position still holds is credited to the previous holder's pull-payment balance. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
 
 ## Where to Go Next
 

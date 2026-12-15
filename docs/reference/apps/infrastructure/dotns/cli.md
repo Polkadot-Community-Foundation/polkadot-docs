@@ -10,12 +10,12 @@ categories: Apps, Reference
 
 [`@parity/dotns-cli`](https://www.npmjs.com/package/@parity/dotns-cli) is the command-line tool for interacting with the dotNS registry: registering a `.dot` name, updating its `contenthash`, and transferring ownership. It is the canonical tool for these operations; the higher-level [Register and Publish](/apps/deploy-your-app/) flow wraps it for the Polkadot Product setup track.
 
-Names carry the TLD of the network the CLI targets: `.dot` on Polkadot, and `.paseo` on the Paseo TestNet. Registrations do not expire and there is no renewal step. A name stays with its owner until it is transferred or deliberately released.
+Names carry the TLD of the network the CLI targets: `.dot` on Polkadot, and `.paseo` on the Paseo TestNet. Registrations do not expire and there is no renewal step. A name stays with its owner until it is transferred, deliberately released, or revoked by governance.
 
 A Product developer building a typical publishing pipeline rarely calls the CLI directly — the setup track handles the common path. The CLI is the right tool when you need a fine-grained, scriptable interaction (CI publishing, batch operations across multiple names, debugging a registration failure).
 
 !!! info "CLI version"
-    This page targets `@parity/dotns-cli` `3.0.1`, which supports dotNS contracts `1.0.0`, `1.1.0`, and `2.0.1`. Before it reads or signs, the CLI checks the protocol release the network declares, and it refuses a network that declares any other release, declares none, or whose declaration cannot be read. `DOTNS_SKIP_VERSION_CHECK=1` skips the check, except for commands whose behaviour differs between the supported releases, such as registration, transfers, and escrow release, which still refuse such a network. No network runs `2.0.1` yet. The CLI is in active development and breaking changes between versions are expected.
+    This page targets `@parity/dotns-cli` `3.0.1`, which supports dotNS contracts `1.0.0`, `1.1.0`, and `2.0.1`. Before it reads or signs, the CLI checks the protocol release the network declares, and it refuses a network that declares any other release, declares none, or whose declaration cannot be read. `DOTNS_SKIP_VERSION_CHECK=1` skips the check, except for commands whose behaviour differs between the supported releases, such as registration, transfers, and escrow release, which still refuse such a network. The CLI is in active development and breaking changes between versions are expected.
 
 ## Command Families
 
@@ -36,9 +36,9 @@ The CLI groups its commands into five families that map onto the dotNS contract 
 
 - **Lifecycle**: Commands that change who controls a name or its escrow position:
 
-    - Transfer a name that is not soulbound to another account.
+    - Transfer a name that is not soulbound to another account. A transfer is free.
     - Let another account manage and transfer a name on your behalf, and revoke that delegation.
-    - Release a name into escrow, inspect its position, redeem it, withdraw the deposit, and claim it. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
+    - Release a name into escrow, inspect its position, redeem it, withdraw the deposit, and claim it. Releasing clears the name's records and subnames. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
 
 - **Accounts**: Commands that manage the signing account and its on-chain mapping:
 
