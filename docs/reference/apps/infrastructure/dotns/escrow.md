@@ -12,7 +12,7 @@ A name registered on the public path pays a refundable deposit. The deposit is n
 
 Escrow is also the route by which a name leaves its holder and returns to circulation. This page documents that lifecycle, the two clocks that bound it, and what happens to the deposit when a name changes hands.
 
-Only a name registered on the public path has an escrow position. A device or personhood name is issued through the personhood gateway, carries no deposit, and cannot be transferred, so none of the operations here apply to it.
+A name registered on the public path has a funded escrow position. A name minted on the reserved path has a position with no deposit, so it moves through release, redeem, and reclaim with nothing to withdraw. A device or personhood name is issued through the personhood gateway, has no position, and cannot be transferred, so none of the operations here apply to it.
 
 ## The Lifecycle
 
@@ -41,7 +41,7 @@ Withdrawing a funded deposit forecloses this. Once `withdraw` has paid one out, 
 
 ### Withdraw
 
-`withdraw(tokenId)` credits the refundable deposit to the holder's pull-payment balance once the withdrawal cooldown has elapsed. It does not send funds. A second call, `claimWithdrawal()`, pulls the credited balance into the holder's account, and `claimWithdrawalTo(recipient)` sends it to an address the holder names, which is how a contract that rejects incoming value collects its balance.
+`withdraw(tokenId)` credits the refundable deposit to the holder's pull-payment balance once the withdrawal cooldown has elapsed. It does not send funds. A second call, `claimWithdrawal()`, pulls the credited balance into the holder's account, and `claimWithdrawalTo(recipient)`, a direct contract call with no CLI command, sends it to an address the holder names, which is how a contract that rejects incoming value collects its balance.
 
 The two-step shape is the standard pull-payment pattern: crediting a balance cannot fail on the recipient's side, so a holder that cannot accept a direct transfer does not block the operation.
 
@@ -63,7 +63,7 @@ A governance revocation ends a name's escrow position without the lifecycle abov
 
 ## Protocol Fees
 
-Besides the deposits, the escrow holds a protocol fee balance. No operation adds to it, deposits and pending withdrawals stay out of its reach, and only a Root call to `withdrawProtocolFees` can spend it.
+Besides the deposits, the escrow holds a protocol fee balance, left from the transfer fees and cross-payer charges that earlier releases collected. Nothing adds to it now, deposits and pending withdrawals are outside it, and only a Root call to `withdrawProtocolFees` can spend it.
 
 ## Where to Go Next
 

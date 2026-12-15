@@ -10,7 +10,7 @@ categories: Apps, Reference
 
 A `.dot` name is owned by an account on Polkadot Hub. A transfer changes _who controls the name's record_: who can update where it points (its `contenthash`), sell it on, or set administrative fields. The name itself and what it resolves to stay the same.
 
-Not every name can move. dotNS hands out names by two routes, the paid public path and the personhood gateway (see [PopRules and Pricing](/reference/apps/infrastructure/dotns/poprules-pricing/)). A name registered on the public path is transferable. A gateway-issued name is non-transferable: it identifies the person or device that earned it, and it stays with them until governance revokes it. Read `isSoulbound(tokenId)` on the registrar before offering a transfer; a device name has no `tokenId`, so for a dotted shape ask `isPopIssued(label)` on the PoP controller instead.
+Not every name can move. dotNS hands out names by three routes: the paid public path, the reserved path, and the personhood gateway (see [PopRules and Pricing](/reference/apps/infrastructure/dotns/poprules-pricing/)). A name from the public path or the reserved path is transferable. A gateway-issued name is non-transferable: it identifies the person or device that earned it, and it stays with them until governance revokes it. Read `isSoulbound(tokenId)` on the registrar before offering a transfer; a device name has no `tokenId`, so for a dotted shape ask `isPopIssued(label)` on the PoP controller instead.
 
 This page documents the conceptual transfer flow and the rules dotNS enforces on it.
 
@@ -25,14 +25,12 @@ A transfer modifies one field of the name's record: the _owner_. Specifically:
 - The name itself — the dotted string the user sees — does not change.
 - The attached `contenthash` does not change. Users navigating to the name continue to see the same Product bundle they saw before, unless and until the new owner updates it.
 - Nothing else is cleared either. The name arrives with its records, its subnames, and its resolver pointer exactly as the previous owner left them.
-- The PoP tier the original owner used to qualify for the name does _not_ transfer with the name. The new owner inherits the name regardless of their own PoP tier, and any later `PopRules`-evaluated operation is checked against the new owner's status.
+- The PoP tier the original owner used to qualify for the name does _not_ transfer with the name. The new owner inherits the name regardless of their own PoP tier.
 - The deposit follows the name rather than the account that paid it. The escrow rebinds the refund recipient to the new holder, and nothing is refunded at transfer time. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
 
 ## Transfers Are Free
 
 Every transferable name moves for free, whatever its length and whatever tier the sender and the recipient hold. The length bands apply at registration only: once a name is registered, it can go to any account, including one that could not have registered it. A transfer costs gas and nothing else, and one that carries value reverts.
-
-The deposit, when the name has one, moves with it. The escrow rebinds the position to the new holder, and nothing is refunded at transfer time. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
 
 ## Reservations Do Not Transfer
 

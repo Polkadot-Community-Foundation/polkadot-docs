@@ -29,8 +29,8 @@ Every contract resolves its siblings through a single protocol registry, a keyed
 - **Registration and pricing**: The contracts that gate who can register what:
 
     - A PopRules contract that places a label in a length band and decides who may register it, with the deposit coming from a separately registered cost model.
-    - Controller contracts that orchestrate the registration flow: the PopRules check, fee collection if applicable, and the write to the registry. The public commit-reveal path and the personhood gateway are separate controllers.
-    - A registrar contract that is the ERC-721 carrying ownership of public and personhood names, so owning one means holding its token. It mints and burns on a controller's instruction and holds no pricing or personhood policy of its own. A device name is the exception: it has no token, and its ownership lives on the registry record as a subname under a controller-held container.
+    - Controller contracts that orchestrate the registration flow: the PopRules check, collecting the deposit where one applies, and the write to the registry. The public commit-reveal path and the personhood gateway are separate controllers.
+    - A registrar contract that is the ERC-721 carrying ownership of public and personhood names, so owning one means holding its token. It mints on a controller's instruction, burns a name only when governance revokes it, and holds no pricing or personhood policy of its own. A device name is the exception: it has no token, and its ownership lives on the registry record as a subname under a controller-held container.
     - An escrow contract holding the deposits registrations pay. Deposits are refundable and stay in escrow, so no value is routed to a treasury. It also runs the release, redeem, withdraw, and reclaim lifecycle by which a name returns to circulation. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
     - A cost model registry naming the pricing contract in force, which governance can repoint. The deployed model charges one deposit for every name it admits, whatever its length.
     - A whitelist contract holding the per-name grants that the reserved registration path spends.
@@ -38,18 +38,18 @@ Every contract resolves its siblings through a single protocol registry, a keyed
 - **Lifecycle**: What happens to a name after registration. Neither case has a contract of its own:
 
     - Owner changes for an existing name happen on the registrar itself. Its transfer hook rebinds the name's escrow deposit to the new holder, and every transfer is free. A gateway-issued name cannot transfer at all: a personhood name is a soulbound token, and a device name has no token. See [Name Transfers](/reference/apps/infrastructure/dotns/transfer/).
-    - Governance-routed operations, spread across the contracts they act on: grants are issued on the whitelist, a name is revoked on the contract that issued it, and each upgradeable contract authorizes its own upgrade. See [Governance](#governance).
+    - Governance-routed operations, spread across the contracts they act on: grants are issued on the whitelist, a name is revoked on the registrar, the registry, or the PoP controller, depending on its kind, and each upgradeable contract authorizes its own upgrade. See [Governance](#governance).
 
 A Product developer rarely interacts with the contracts directly: the [CLI](/reference/apps/infrastructure/dotns/cli/) and the higher-level [Register and Publish](/apps/deploy-your-app/) flow wrap the registration interactions. A Product reading name resolution data does so through the standard chain-client surface, calling into the resolver contract via the typed PAPI descriptor for Polkadot Hub.
 
 ## Governance
 
-No private key administers dotNS. Every governance function checks that its caller is the chain's Root origin: on-chain governance on Polkadot, and the sudo pallet on TestNets. The check passes only for a Root call made to the contract itself, so a contract reached later in the same Root call does not inherit the authority. Two roles exist:
+dotNS is administered by the chain's Root origin: on-chain governance on Polkadot, and the sudo pallet on TestNets. On Polkadot, no private key administers it once the bootstrap owner described below has given up its powers. A governance function checks that its caller is Root, and the check passes only for a Root call made to the contract itself, so a contract reached later in the same Root call does not inherit the authority. Two lasting roles exist:
 
 - **Root**: Upgrades the contracts, repoints the protocol registry, issues and revokes grants, opens the short-name band, replaces the cost model, withdraws the escrow's protocol fee balance, and revokes names.
-- **The maintainer account**: An account Root registers under the `maintainer` key of the protocol registry, and can remove again. It tunes bounded operational values: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Each value moves only within limits that leave open positions unaffected, and the role stays empty until Root sets it.
+- **The maintainer account**: The account registered under the `maintainer` key of the protocol registry. It tunes bounded operational values alongside Root: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Where lowering a value could disrupt something under way, the maintainer can only raise it, which covers the reservation duration, the grant period, and the grant batch cap. It can lengthen a request window Root opened and cannot open one. The role stays empty until the key is set.
 
-A fresh deployment also has a bootstrap owner, recorded on the protocol registry, which passes the same checks as Root while the deployment is wired and upgraded. It cannot be transferred. It gives up its powers on every contract in one call, and from then on Root is the only authority. `owner()` on the protocol registry returns the zero address once that has happened.
+Until it is renounced, a deployment also has a bootstrap owner, recorded on the protocol registry. Alongside Root, it can upgrade the contracts, write the protocol registry, manage the registrar's controller set, and register cost models. It cannot grant, revoke, or evict a name, open the short-name band, withdraw the protocol fees, or change the values the maintainer tunes. The role cannot be transferred. The owner or Root ends it with one call on the protocol registry, which removes its powers on every contract. `owner()` on the protocol registry then returns the zero address, and Root and the maintainer account are the only roles left.
 
 ### Revoking a Name
 
@@ -62,6 +62,8 @@ Root can take back any name: a public name, a reserved name, a subname at any de
 | `DotnsPopController.revokeName(label)`               | A device or personhood name the gateway issued.                         |
 
 A revocation is final. It clears the name's records and subnames, removes its escrow position, and burns its token when it has one, so the name is available again at once under the usual rules, to whoever registers it first. Any deposit the position still holds is credited to the previous holder's pull-payment balance. See [Escrow and Deposits](/reference/apps/infrastructure/dotns/escrow/).
+
+Two things outlive a revocation. A reservation on the name's stem stays in place and keeps the stem closed to the public path until it is claimed, cleared, or evicted. The gateway pallet also keeps its own record of a revoked personhood holder, so that person cannot be issued another personhood name until the pallet's record is cleared.
 
 ## Where to Go Next
 
