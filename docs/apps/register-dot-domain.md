@@ -144,7 +144,7 @@ Because a name's content record is mutable and the owner can transfer or repoint
 
 Everything past registration is the [dotNS CLI](/reference/apps/infrastructure/dotns/cli/)'s job. A deploy tool repoints the one name it just published; `dotns` operates on any name your account owns:
 
-- **Transfer**: A name registered on this path is owned by a Polkadot Hub account and can be transferred to another account. A transfer changes only the owner; the name and its current content record are unchanged, so users keep seeing the same bundle until the new owner updates it. Proof of Personhood status and reservations do not transfer with the name. A device or personhood name cannot be transferred at all, and some moves carry a fee. See the [transfer reference](/reference/apps/infrastructure/dotns/transfer/).
+- **Transfer**: A name registered on this path is owned by a Polkadot Hub account and can be transferred to another account. A transfer changes only the owner; the name and its current content record are unchanged, so users keep seeing the same bundle until the new owner updates it. Proof of Personhood status and reservations do not transfer with the name. A device or personhood name cannot be transferred at all, and every other transfer is free. See the [transfer reference](/reference/apps/infrastructure/dotns/transfer/).
 - **Subnames**: The dotNS CLI can register subnames under a name you own.
 - **Content records**: The dotNS CLI can view and set a name's content record outside a deploy.
 
