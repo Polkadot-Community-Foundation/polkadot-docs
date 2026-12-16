@@ -45,6 +45,14 @@ Wallet types fall into two categories based on their connection to the internet:
 
     [:octicons-arrow-right-24: Reference](https://www.subwallet.app/){target=\_blank}
 
+-   __Gem Wallet__
+
+    ---
+
+    An open-source, self-custodial mobile wallet for iOS and Android. Send, receive and buy DOT alongside 100+ other networks, with no analytics or ad tracking. Security audited by CertiK (April 2026).
+
+    [:octicons-arrow-right-24: Reference](https://gemwallet.com/){target=\_blank}
+
 </div>
 
 ## Cold Wallets
